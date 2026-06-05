@@ -1,0 +1,1577 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Memoria Santiagueña</title>
+<style>
+  @import url('https://fonts.googleapis.com/css2?family=Cinzel:wght@400;700;900&family=Crimson+Text:ital,wght@0,400;0,600;1,400&display=swap');
+
+  :root {
+    --navy: #2C1A14;          /* Tierra profunda / Quebracho */
+    --gold: #E5A93C;          /* Oro Sol Santiagueño */
+    --gold-light: #FCD16B;    /* Brillo del Mistol */
+    --cream: #F9F3EB;         /* Blanco Algodón / Crema */
+    --sand: #D9B48F;          /* Arena del Río Dulce */
+    --rust: #A64B2A;          /* Tierra rojiza / Mistol */
+    --sky: #4A8FA5;           /* Cauce Río Dulce */
+    --white: #FEFCF8;
+    --card-back: #140B07;     /* Fondo oscuro puro para el dorso */
+  }
+
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+
+  /* Kiosco: sin cursores de texto ni selección en ningún lado */
+  *, *::before, *::after {
+    user-select: none !important;
+    -webkit-user-select: none !important;
+    cursor: default !important;
+    -webkit-tap-highlight-color: transparent;
+  }
+
+  /* Solo los botones y cartas tienen cursor pointer */
+  button, .card, .level-card, .loop-dot, .attract-card, .kb-key, #tatu-carreta-char {
+    cursor: pointer !important;
+  }
+
+  /* Zona admin invisible en esquina sup izq */
+  #admin-corner {
+    position: fixed;
+    top: 0;
+    left: 0;
+    width: 60px;
+    height: 60px;
+    z-index: 9999;
+  }
+
+  body {
+    font-family: 'Crimson Text', serif;
+    background: var(--navy);
+    color: var(--cream);
+    min-height: 100vh;
+    overflow: hidden;
+    user-select: none;
+  }
+
+  /* ====== PANTALLAS ====== */
+  .screen {
+    position: fixed;
+    inset: 0;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    transition: opacity 0.6s ease;
+    z-index: 10;
+  }
+  .screen.hidden { opacity: 0; pointer-events: none; }
+
+  /* ====== BACKGROUND PATTERN ====== */
+  body::before {
+    content: '';
+    position: fixed;
+    inset: 0;
+    background-image: 
+      repeating-linear-gradient(45deg, transparent, transparent 30px, rgba(229,169,60,0.03) 30px, rgba(229,169,60,0.03) 31px),
+      repeating-linear-gradient(-45deg, transparent, transparent 30px, rgba(229,169,60,0.03) 30px, rgba(229,169,60,0.03) 31px);
+    pointer-events: none;
+    z-index: 0;
+  }
+
+  /* ====== INTRO / LOOP SCREEN ====== */
+  #screen-intro {
+    background: #140B07;
+    gap: 0;
+    z-index: 20;
+    overflow: hidden;
+  }
+
+  .loop-slides {
+    position: absolute;
+    inset: 0;
+    z-index: 0;
+  }
+
+  .loop-slide {
+    position: absolute;
+    inset: 0;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 18px;
+    opacity: 0;
+    transition: opacity 1s ease;
+    padding: 20px;
+    padding-top: 250px;  /* espacio para overlay logo grande arriba */
+    padding-bottom: 130px; /* espacio para botón+dots abajo */
+  }
+
+  .loop-slide.active { opacity: 1; }
+
+  /* Slides con gradientes adaptados */
+  .slide-1 { background: radial-gradient(ellipse at 60% 40%, #523124 0%, #140B07 65%); }
+  .slide-2 { background: radial-gradient(ellipse at 40% 60%, #401B0E 0%, #140B07 65%); }
+  .slide-3 { background: radial-gradient(ellipse at 50% 30%, #1A2E26 0%, #140B07 65%); }
+  .slide-4 { background: radial-gradient(ellipse at 50% 70%, #29152B 0%, #140B07 65%); }
+
+  .loop-overlay {
+    position: absolute;
+    inset: 0;
+    z-index: 5;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: flex-end;
+    padding-bottom: 60px;
+    pointer-events: none;
+  }
+
+  .loop-overlay-top {
+    position: absolute;
+    top: 32px;
+    left: 50%;
+    transform: translateX(-50%);
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 10px;
+    pointer-events: all;
+  }
+
+  .intro-logo {
+    width: 320px;
+    height: auto;
+    filter: drop-shadow(0 0 24px rgba(229,169,60,0.55));
+    animation: pulse-logo 3s ease-in-out infinite;
+  }
+
+  @keyframes pulse-logo {
+    0%, 100% { transform: scale(1); filter: drop-shadow(0 0 24px rgba(229,169,60,0.5)); }
+    50% { transform: scale(1.05); filter: drop-shadow(0 0 44px rgba(229,169,60,0.85)); }
+  }
+
+  .loop-game-title {
+    font-family: 'Cinzel', serif;
+    font-size: clamp(18px, 2.8vw, 28px);
+    font-weight: 900;
+    color: var(--gold-light);
+    letter-spacing: 5px;
+    text-shadow: 0 0 30px rgba(229,169,60,0.5);
+    text-align: center;
+    line-height: 1.15;
+  }
+
+  .loop-overlay-bottom {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 16px;
+    pointer-events: all;
+  }
+
+  .loop-dots {
+    display: flex;
+    gap: 8px;
+    pointer-events: all;
+  }
+
+  .loop-dot {
+    width: 8px;
+    height: 8px;
+    border-radius: 50%;
+    background: rgba(229,169,60,0.3);
+    border: 1px solid rgba(229,169,60,0.5);
+    cursor: pointer;
+    transition: all 0.3s;
+  }
+
+  .loop-dot.active {
+    background: var(--gold-light);
+    box-shadow: 0 0 8px rgba(229,169,60,0.8);
+    transform: scale(1.3);
+  }
+
+  .btn-start {
+    font-family: 'Cinzel', serif;
+    font-size: clamp(18px, 2.5vw, 24px);
+    font-weight: 700;
+    letter-spacing: 4px;
+    color: var(--navy);
+    background: linear-gradient(135deg, var(--gold), var(--gold-light));
+    border: none;
+    padding: 18px 60px;
+    border-radius: 4px;
+    cursor: pointer;
+    text-transform: uppercase;
+    box-shadow: 0 4px 20px rgba(229,169,60,0.5), inset 0 1px 0 rgba(255,255,255,0.3);
+    transition: all 0.3s;
+    animation: bounce-btn 2s ease-in-out infinite;
+  }
+
+  @keyframes bounce-btn {
+    0%, 100% { transform: translateY(0); }
+    50% { transform: translateY(-6px); box-shadow: 0 10px 30px rgba(229,169,60,0.6); }
+  }
+
+  .btn-start:hover {
+    animation: none;
+    transform: scale(1.05);
+    background: linear-gradient(135deg, var(--gold-light), #F5C865);
+  }
+
+  .slide-big-title {
+    font-family: 'Cinzel', serif;
+    font-size: clamp(36px, 5vw, 64px);
+    font-weight: 900;
+    color: var(--gold-light);
+    text-align: center;
+    letter-spacing: 5px;
+    text-shadow: 0 0 40px rgba(229,169,60,0.6), 2px 2px 0 rgba(0,0,0,0.5);
+    line-height: 1.1;
+    margin-top: 160px;
+  }
+
+  .slide-subtitle {
+    font-family: 'Cinzel', serif;
+    font-size: clamp(13px, 2vw, 18px);
+    color: var(--sand);
+    letter-spacing: 3px;
+    text-align: center;
+    text-transform: uppercase;
+  }
+
+  .slide-desc {
+    font-size: clamp(14px, 1.8vw, 17px);
+    color: rgba(249,243,235,0.7);
+    text-align: center;
+    font-style: italic;
+    max-width: 520px;
+    line-height: 1.6;
+  }
+
+  .slide-places-grid {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 10px;
+    max-width: 600px;
+    width: 90%;
+    margin-top: 8px;
+  }
+
+  .slide-place-chip {
+    background: rgba(229,169,60,0.1);
+    border: 1px solid rgba(229,169,60,0.35);
+    border-radius: 8px;
+    padding: 10px 6px;
+    text-align: center;
+    font-family: 'Cinzel', serif;
+    font-size: 11px;
+    color: var(--gold-light);
+    letter-spacing: 0.5px;
+    line-height: 1.3;
+  }
+
+  .slide-place-chip .chip-emoji { font-size: 22px; display: block; margin-bottom: 4px; }
+
+  .how-to-grid {
+    display: grid;
+    grid-template-columns: repeat(2, 1fr);
+    gap: 14px;
+    max-width: 560px;
+    width: 90%;
+    margin-top: 8px;
+  }
+
+  .how-to-card {
+    background: rgba(255,255,255,0.05);
+    border: 1px solid rgba(229,169,60,0.2);
+    border-radius: 10px;
+    padding: 16px;
+    text-align: center;
+  }
+
+  .how-to-card .htc-icon { font-size: 32px; margin-bottom: 8px; }
+  .how-to-card .htc-title {
+    font-family: 'Cinzel', serif;
+    font-size: 12px;
+    color: var(--gold-light);
+    letter-spacing: 1px;
+    margin-bottom: 4px;
+  }
+  .how-to-card .htc-desc {
+    font-size: 12px;
+    color: var(--sand);
+    font-style: italic;
+    line-height: 1.4;
+  }
+
+  .ranking-preview {
+    background: rgba(255,255,255,0.05);
+    border: 1px solid rgba(229,169,60,0.2);
+    border-radius: 8px;
+    padding: 14px 28px;
+    min-width: 280px;
+    max-width: 400px;
+    width: 90%;
+    text-align: center;
+    margin-top: 8px;
+  }
+
+  .ranking-preview h3 {
+    font-family: 'Cinzel', serif;
+    font-size: 13px;
+    color: var(--gold);
+    letter-spacing: 3px;
+    margin-bottom: 10px;
+  }
+
+  .ranking-row {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: 5px 0;
+    border-bottom: 1px solid rgba(229,169,60,0.1);
+    font-size: 14px;
+    gap: 20px;
+  }
+
+  .ranking-row:last-child { border-bottom: none; }
+  .rank-pos { color: var(--gold); font-family: 'Cinzel', serif; font-weight: 700; min-width: 24px; }
+  .rank-user { color: var(--cream); flex: 1; text-align: left; }
+  .rank-score { color: var(--gold-light); font-family: 'Cinzel', serif; }
+
+  .places-scroll {
+    display: flex;
+    gap: 16px;
+    overflow: hidden;
+    width: 100%;
+    padding: 6px 0;
+  }
+
+  .places-scroll-inner {
+    display: flex;
+    gap: 16px;
+    animation: scroll-places 20s linear infinite;
+    white-space: nowrap;
+  }
+
+  @keyframes scroll-places {
+    0% { transform: translateX(0); }
+    100% { transform: translateX(-50%); }
+  }
+
+  .place-chip {
+    font-family: 'Cinzel', serif;
+    font-size: 12px;
+    color: var(--gold-light);
+    border: 1px solid rgba(229,169,60,0.4);
+    padding: 5px 14px;
+    border-radius: 20px;
+    background: rgba(229,169,60,0.1);
+    white-space: nowrap;
+  }
+
+  /* ====== LEVEL SELECT ====== */
+  #screen-levels {
+    background: radial-gradient(ellipse at center, #4d2f24 0%, #140B07 70%);
+    gap: 24px;
+  }
+
+  .level-title {
+    font-family: 'Cinzel', serif;
+    font-size: clamp(28px, 4vw, 48px);
+    font-weight: 900;
+    color: var(--gold-light);
+    letter-spacing: 4px;
+    text-align: center;
+  }
+
+  .levels-grid {
+    display: grid;
+    grid-template-columns: repeat(2, 1fr);
+    gap: 20px;
+    max-width: 600px;
+    width: 90%;
+  }
+
+  .level-card {
+    background: rgba(255,255,255,0.04);
+    border: 2px solid rgba(229,169,60,0.3);
+    border-radius: 12px;
+    padding: 28px 20px;
+    cursor: pointer;
+    text-align: center;
+    transition: all 0.3s;
+    position: relative;
+    overflow: hidden;
+  }
+
+  .level-card::before {
+    content: '';
+    position: absolute;
+    inset: 0;
+    background: linear-gradient(135deg, rgba(229,169,60,0.1), transparent);
+    opacity: 0;
+    transition: opacity 0.3s;
+  }
+
+  .level-card:hover { border-color: var(--gold); transform: translateY(-4px); }
+  .level-card:hover::before { opacity: 1; }
+
+  .level-num {
+    font-family: 'Cinzel', serif;
+    font-size: 48px;
+    font-weight: 900;
+    color: var(--gold);
+    line-height: 1;
+  }
+
+  .level-name {
+    font-family: 'Cinzel', serif;
+    font-size: 16px;
+    color: var(--cream);
+    margin: 8px 0 4px;
+    letter-spacing: 2px;
+  }
+
+  .level-pairs {
+    font-size: 13px;
+    color: var(--sand);
+  }
+
+  .level-stars {
+    margin-top: 8px;
+    color: var(--gold);
+    font-size: 18px;
+  }
+
+  /* ====== GAME SCREEN ====== */
+  #screen-game {
+    background: #140B07;
+    justify-content: flex-start;
+    padding: 0;
+    overflow: hidden;
+  }
+
+  .game-header {
+    width: 100%;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 12px 24px;
+    background: rgba(44,26,20,0.95);
+    border-bottom: 1px solid rgba(229,169,60,0.3);
+    backdrop-filter: blur(10px);
+    z-index: 5;
+    flex-shrink: 0;
+  }
+
+  .game-header-logo {
+    height: 44px;
+    width: auto;
+  }
+
+  .game-stats {
+    display: flex;
+    gap: 24px;
+    align-items: center;
+  }
+
+  .stat-box {
+    text-align: center;
+  }
+
+  .stat-label {
+    font-family: 'Cinzel', serif;
+    font-size: 10px;
+    letter-spacing: 2px;
+    color: var(--sand);
+    text-transform: uppercase;
+  }
+
+  .stat-value {
+    font-family: 'Cinzel', serif;
+    font-size: 22px;
+    font-weight: 700;
+    color: var(--gold-light);
+  }
+
+  .level-badge {
+    font-family: 'Cinzel', serif;
+    font-size: 12px;
+    color: var(--navy);
+    background: var(--gold);
+    padding: 4px 12px;
+    border-radius: 20px;
+    letter-spacing: 2px;
+  }
+
+  .btn-back {
+    font-family: 'Cinzel', serif;
+    font-size: 12px;
+    color: var(--sand);
+    background: transparent;
+    border: 1px solid rgba(229,169,60,0.3);
+    padding: 6px 14px;
+    border-radius: 4px;
+    cursor: pointer;
+    letter-spacing: 1px;
+    transition: all 0.2s;
+  }
+  .btn-back:hover { border-color: var(--gold); color: var(--gold); }
+
+  /* ====== CARD GRID ====== */
+  .game-board {
+    flex: 1;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 16px;
+    overflow: hidden;
+  }
+
+  .card-grid {
+    display: grid;
+    gap: 10px;
+    width: 100%;
+    max-width: 760px;
+    margin: 0 auto;
+  }
+
+  .grid-8 { grid-template-columns: repeat(4, 1fr); }
+  .grid-12 { grid-template-columns: repeat(4, 1fr); }
+  .grid-16 { grid-template-columns: repeat(4, 1fr); }
+  .grid-24 { grid-template-columns: repeat(6, 1fr); }
+
+  /* ====== CARTA ====== */
+  .card {
+    aspect-ratio: 2/3;
+    width: 100%;
+    max-height: calc((100vh - 130px) / 4);
+    max-width: calc(((100vh - 130px) / 4) * 2 / 3);
+    margin: 0 auto;
+    perspective: 1000px;
+    cursor: pointer;
+    border-radius: 10px;
+  }
+
+  .card-inner {
+    position: relative;
+    width: 100%;
+    height: 100%;
+    transform-style: preserve-3d;
+    transition: transform 0.5s cubic-bezier(0.4, 0, 0.2, 1);
+    border-radius: 10px;
+  }
+
+  .card.flipped .card-inner { transform: rotateY(180deg); }
+  .card.matched .card-inner { transform: rotateY(180deg); }
+
+  .card-face {
+    backface-visibility: hidden;
+    -webkit-backface-visibility: hidden;
+    border-radius: 10px;
+    overflow: hidden;
+  }
+
+  .card-back {
+    position: relative;
+    width: 100%;
+    height: 100%;
+    background: var(--card-back);
+    border: 2px solid var(--gold);
+    padding: 10px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+  }
+
+  .card-back::after {
+    content: '';
+    position: absolute;
+    inset: 4px;
+    border: 1px solid rgba(229,169,60,0.25);
+    pointer-events: none;
+    border-radius: 6px;
+  }
+
+  .card-back-shield {
+    width: 78%;
+    height: 78%;
+    object-fit: contain;
+    filter: drop-shadow(0 0 6px rgba(229,169,60,0.35));
+    transition: transform 0.3s;
+  }
+
+  .card-front {
+    position: absolute;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 100%;
+    transform: rotateY(180deg);
+    background: #111;
+    border: 2px solid rgba(229,169,60,0.6);
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    align-items: center;
+  }
+
+  .card-front-emoji {
+    flex: 1;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: clamp(24px, 3.5vw, 44px);
+  }
+
+  .card-front-label {
+    width: 100%;
+    background: linear-gradient(transparent, rgba(44,26,20,0.95));
+    padding: 8px 4px;
+    text-align: center;
+    font-family: 'Cinzel', serif;
+    font-size: clamp(8px, 1.1vw, 12px);
+    color: var(--gold-light);
+    letter-spacing: 0.5px;
+    line-height: 1.2;
+  }
+
+  .card.matched .card-front {
+    border-color: #5CB85C;
+    box-shadow: 0 0 20px rgba(92,184,92,0.5);
+  }
+
+  .card.matched .card-front::after {
+    content: '✓';
+    position: absolute;
+    top: 6px;
+    right: 8px;
+    color: #5CB85C;
+    font-size: 18px;
+    font-weight: bold;
+    text-shadow: 0 0 10px rgba(92,184,92,0.8);
+  }
+
+  .card:not(.matched):not(.flipped) .card-back:hover {
+    border-color: var(--gold-light);
+    box-shadow: 0 0 20px rgba(229,169,60,0.55);
+    background: #1C110B;
+  }
+
+  .card:not(.matched):not(.flipped) .card-back:hover .card-back-shield {
+    transform: scale(1.04);
+    filter: drop-shadow(0 0 10px rgba(252,209,107,0.6));
+  }
+
+  /* ====== WIN SCREEN ====== */
+  #screen-win {
+    background: radial-gradient(ellipse at center, #1E331E 0%, #140B07 70%);
+    gap: 20px;
+    z-index: 30;
+  }
+
+  /* ====== LOSE / TIME UP SCREEN ====== */
+  #screen-lose {
+    background: radial-gradient(ellipse at center, #3D1C16 0%, #140B07 70%);
+    gap: 20px;
+    z-index: 30;
+  }
+
+  /* ====== INSTAGRAM MODAL ====== */
+  #screen-instagram {
+    background: rgba(20,11,7,0.95);
+    z-index: 40;
+    gap: 20px;
+  }
+
+  .ig-box {
+    background: rgba(44,26,20,0.95);
+    border: 2px solid rgba(229,169,60,0.4);
+    border-radius: 16px;
+    padding: 24px 28px 20px;
+    max-width: 560px;
+    width: 95%;
+    text-align: center;
+    backdrop-filter: blur(20px);
+  }
+
+  .ig-icon { font-size: 40px; margin-bottom: 6px; }
+
+  .ig-title {
+    font-family: 'Cinzel', serif;
+    font-size: 22px;
+    color: var(--gold-light);
+    margin-bottom: 4px;
+    letter-spacing: 2px;
+  }
+
+  .ig-desc {
+    color: var(--sand);
+    font-size: 13px;
+    margin-bottom: 14px;
+    font-style: italic;
+    line-height: 1.4;
+  }
+
+  .ig-display-wrap {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    background: rgba(0,0,0,0.45);
+    border: 2px solid rgba(229,169,60,0.5);
+    border-radius: 10px;
+    padding: 12px 18px;
+    margin-bottom: 10px;
+    min-height: 54px;
+    gap: 2px;
+  }
+
+  .ig-at-display {
+    font-family: 'Cinzel', serif;
+    font-size: 22px;
+    font-weight: 700;
+    color: var(--gold);
+    line-height: 1;
+  }
+
+  .ig-display-text {
+    font-family: 'Cinzel', serif;
+    font-size: 22px;
+    color: var(--cream);
+    letter-spacing: 1px;
+    min-width: 4px;
+    word-break: break-all;
+  }
+
+  .ig-display-text.placeholder { color: rgba(249,243,235,0.25); font-style: italic; }
+
+  .ig-cursor {
+    font-size: 22px;
+    color: var(--gold-light);
+    animation: blink-cursor 1s step-end infinite;
+    margin-left: 1px;
+    line-height: 1;
+  }
+
+  @keyframes blink-cursor { 0%,100%{opacity:1} 50%{opacity:0} }
+
+  .ig-validation {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px 12px;
+    justify-content: center;
+    margin-bottom: 8px;
+  }
+
+  .ig-val-dot {
+    font-size: 11px;
+    color: rgba(249,243,235,0.45);
+    transition: color 0.3s;
+    font-family: 'Cinzel', serif;
+    letter-spacing: 0.3px;
+  }
+
+  .ig-val-dot.ok { color: #5CB85C; }
+  .ig-val-dot.fail { color: #e74c3c; }
+
+  .ig-error {
+    color: #e74c3c;
+    font-size: 12px;
+    margin-bottom: 6px;
+    min-height: 16px;
+    font-family: 'Cinzel', serif;
+    letter-spacing: 0.5px;
+  }
+
+  .ig-keyboard {
+    background: rgba(0,0,0,0.3);
+    border-radius: 12px;
+    padding: 10px 8px 8px;
+    margin-bottom: 12px;
+    border: 1px solid rgba(229,169,60,0.15);
+  }
+
+  .kb-row {
+    display: flex;
+    justify-content: center;
+    gap: min(5px, 1.2vw);
+    margin-bottom: 5px;
+  }
+
+  .kb-key {
+    font-family: 'Cinzel', serif;
+    font-size: clamp(9px, 2.8vw, 13px);
+    font-weight: 700;
+    color: var(--cream);
+    background: rgba(255,255,255,0.08);
+    border: 1px solid rgba(229,169,60,0.25);
+    border-radius: 6px;
+    width: min(40px, 8.5vw);
+    height: min(38px, 8vw);
+    cursor: pointer;
+    transition: all 0.1s;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+  }
+
+  .kb-key:hover { background: rgba(229,169,60,0.2); border-color: var(--gold); color: var(--gold-light); }
+  .kb-key:active { transform: scale(0.9); background: rgba(229,169,60,0.35); }
+
+  .kb-key-special { background: rgba(229,169,60,0.12); border-color: rgba(229,169,60,0.4); color: var(--gold-light); }
+  .kb-num { background: rgba(74,127,165,0.12); border-color: rgba(74,127,165,0.3); color: #9AC8E0; }
+  .kb-num:hover { background: rgba(74,127,165,0.3); border-color: #4A7FA5; color: #C8E8F8; }
+  .kb-del { flex: 1; width: auto; font-size: 13px; background: rgba(139,58,42,0.25); border-color: rgba(139,58,42,0.5); color: #E88A7A; letter-spacing: 1px; }
+  .kb-del:hover { background: rgba(139,58,42,0.45); color: #FFB0A0; }
+  .kb-clear { flex: 1; width: auto; font-size: 13px; background: rgba(60,60,80,0.3); border-color: rgba(150,150,180,0.3); color: rgba(249,243,235,0.5); letter-spacing: 1px; }
+  .kb-clear:hover { background: rgba(60,60,80,0.5); color: var(--sand); }
+
+  .btn-primary {
+    font-family: 'Cinzel', serif;
+    font-size: 16px;
+    font-weight: 700;
+    letter-spacing: 3px;
+    color: var(--navy);
+    background: linear-gradient(135deg, var(--gold), var(--gold-light));
+    border: none;
+    padding: 14px 40px;
+    border-radius: 6px;
+    cursor: pointer;
+    width: 100%;
+    transition: all 0.3s;
+    text-transform: uppercase;
+    margin-bottom: 10px;
+  }
+
+  .btn-primary:hover { background: linear-gradient(135deg, var(--gold-light), #F5C865); transform: translateY(-2px); }
+
+  .btn-secondary {
+    font-family: 'Cinzel', serif;
+    font-size: 13px;
+    letter-spacing: 2px;
+    color: var(--sand);
+    background: transparent;
+    border: 1px solid rgba(229,169,60,0.3);
+    padding: 10px 30px;
+    border-radius: 6px;
+    cursor: pointer;
+    width: 100%;
+    transition: all 0.2s;
+    text-transform: uppercase;
+  }
+  .btn-secondary:hover { border-color: var(--gold); color: var(--gold); }
+
+  /* ====== RESULT CARDS ====== */
+  .result-box { text-align: center; max-width: 500px; width: 90%; }
+  .result-emoji { font-size: 72px; line-height: 1; margin-bottom: 10px; }
+
+  .result-title { font-family: 'Cinzel', serif; font-size: clamp(28px, 4vw, 48px); font-weight: 900; margin-bottom: 8px; }
+  .result-title.win { color: #5CB85C; text-shadow: 0 0 30px rgba(92,184,92,0.5); }
+  .result-title.lose { color: #e74c3c; text-shadow: 0 0 30px rgba(231,76,60,0.5); }
+
+  .result-stats { display: flex; gap: 20px; justify-content: center; margin: 16px 0; flex-wrap: wrap; }
+  .result-stat { background: rgba(255,255,255,0.06); border: 1px solid rgba(229,169,60,0.2); border-radius: 8px; padding: 12px 20px; min-width: 100px; }
+  .result-stat-label { font-size: 11px; color: var(--sand); font-family: 'Cinzel', serif; letter-spacing: 1.5px; text-transform: uppercase; }
+  .result-stat-val { font-family: 'Cinzel', serif; font-size: 28px; font-weight: 700; color: var(--gold-light); }
+
+  .result-btns { display: flex; gap: 12px; margin-top: 16px; flex-wrap: wrap; justify-content: center; }
+  .result-btns .btn-primary { width: auto; flex: 1; min-width: 140px; }
+  .result-btns .btn-secondary { width: auto; flex: 1; min-width: 140px; }
+
+  .result-ranking { background: rgba(255,255,255,0.05); border: 1px solid rgba(229,169,60,0.25); border-radius: 10px; padding: 14px 24px; width: 100%; margin-top: 12px; }
+  .result-ranking-title { font-family: 'Cinzel', serif; font-size: 13px; letter-spacing: 3px; color: var(--gold); margin-bottom: 10px; text-align: center; }
+  .ranking-row.current-player { background: rgba(229,169,60,0.12); border-radius: 4px; padding-left: 4px; padding-right: 4px; }
+  .ranking-row.current-player .rank-user { color: var(--gold-light); font-weight: bold; }
+
+  /* ====== TIMER BAR ====== */
+  .timer-bar-wrap { width: 100%; height: 4px; background: rgba(255,255,255,0.1); position: relative; }
+  .timer-bar { height: 100%; width: 100%; background: linear-gradient(90deg, var(--gold), var(--gold-light)); transition: width 1s linear, background 0.5s; }
+  .timer-bar.warning { background: linear-gradient(90deg, #e67e22, #e74c3c); }
+
+  /* ====== NOTIFICATION ====== */
+  .match-notice { position: fixed; top: 80px; left: 50%; transform: translateX(-50%); font-family: 'Cinzel', serif; font-size: 22px; color: var(--gold-light); text-shadow: 0 0 20px rgba(229,169,60,0.8); opacity: 0; transition: opacity 0.3s; pointer-events: none; z-index: 50; letter-spacing: 3px; }
+  .match-notice.show { opacity: 1; }
+
+  .deco-line { display: flex; align-items: center; gap: 16px; width: 80%; max-width: 400px; }
+  .deco-line::before, .deco-line::after { content: ''; flex: 1; height: 1px; background: linear-gradient(to right, transparent, rgba(229,169,60,0.5), transparent); }
+  .deco-diamond { color: var(--gold); font-size: 14px; }
+
+  /* ====== FIRMA GLOBAL KIOSCO ====== */
+  .kiosk-footer {
+    position: fixed;
+    bottom: 12px;
+    left: 0;
+    right: 0;
+    text-align: center;
+    font-family: 'Cinzel', serif;
+    font-size: 11px;
+    letter-spacing: 2px;
+    color: rgba(249,243,235,0.45);
+    z-index: 99;
+    pointer-events: none;
+  }
+
+  /* ====== GAME HEADER — responsive celular ====== */
+  @media (max-width: 600px) {
+    .game-header { padding: 6px 10px; flex-wrap: wrap; gap: 4px; }
+    .game-header-logo { height: 28px; }
+    .game-stats { gap: 10px; }
+    .stat-value { font-size: 16px; }
+    .stat-label { font-size: 9px; letter-spacing: 1px; }
+    .level-badge { font-size: 10px; padding: 3px 8px; letter-spacing: 1px; }
+    .btn-back { font-size: 10px; padding: 4px 8px; }
+  }
+  @media (max-width: 400px) {
+    .game-header-logo { display: none; }
+    .game-stats { gap: 8px; }
+    .stat-value { font-size: 14px; }
+  }
+
+  /* ====== MOBILE portrait: overlay logo más chico, slides con menos padding ====== */
+  @media (max-width: 480px) {
+    .intro-logo { width: 200px; }
+    .loop-game-title { font-size: clamp(14px, 4.5vw, 22px); letter-spacing: 3px; }
+    .loop-overlay-top { gap: 6px; top: 20px; }
+    .loop-slide { padding-top: 180px; padding-bottom: 110px; }
+    .kb-row-bottom { gap: min(10px, 2vw); }
+  }
+
+</style>
+</head>
+<body>
+
+<div id="admin-corner"></div>
+
+<!-- ============ SCREEN: INTRO ============ -->
+<div id="screen-intro" class="screen">
+  <div class="loop-slides">
+    <div class="loop-slide slide-1 active" id="loop-slide-0">
+      <div class="slide-big-title">MADRE DE<br>CIUDADES</div>
+      <div class="slide-subtitle">Santiago del Estero · Argentina</div>
+      <div class="slide-desc">Descubrí la riqueza turística y gastronómica de la ciudad más antigua del país y poné a prueba tu memoria</div>
+      <div class="deco-line"><span class="deco-diamond">◆</span></div>
+      <div class="places-scroll">
+        <div class="places-scroll-inner" id="places-scroll-inner"></div>
+      </div>
+    </div>
+
+    <div class="loop-slide slide-2" id="loop-slide-1">
+      <div class="slide-big-title" style="font-size:clamp(28px,4vw,50px)">DESTINOS<br>ÚNICOS</div>
+      <div class="slide-subtitle">Iconos santiagueños te esperan</div>
+      <div class="slide-places-grid" id="slide-places-grid"></div>
+    </div>
+
+    <div class="loop-slide slide-3" id="loop-slide-2">
+      <div class="slide-big-title" style="font-size:clamp(28px,4vw,50px)">¿CÓMO<br>SE JUEGA?</div>
+      <div class="how-to-grid">
+        <div class="how-to-card">
+          <div class="htc-icon">🃏</div>
+          <div class="htc-title">TOCÁ UNA CARTA</div>
+          <div class="htc-desc">Mirá qué secreto esconde del otro lado</div>
+        </div>
+        <div class="how-to-card">
+          <div class="htc-icon">🔍</div>
+          <div class="htc-title">ENCONTRÁ EL PAR</div>
+          <div class="htc-desc">Buscá la carta idéntica entre todas las del tablero</div>
+        </div>
+        <div class="how-to-card">
+          <div class="htc-icon">⏱️</div>
+          <div class="htc-title">CONTRA EL RELOJ</div>
+          <div class="htc-desc">Cuatro niveles dinámicos con más cartas y menos tiempo</div>
+        </div>
+        <div class="how-to-card">
+          <div class="htc-icon">🏆</div>
+          <div class="htc-title">SUBÍ AL RANKING</div>
+          <div class="htc-desc">¡Dejá tu Instagram y disputá el prestigioso top 5!</div>
+        </div>
+      </div>
+    </div>
+
+    <div class="loop-slide slide-4" id="loop-slide-3">
+      <div class="slide-big-title" style="font-size:clamp(28px,4vw,50px)">🏆 TOP 5<br>JUGADORES</div>
+      <div class="slide-subtitle">¿Podés alcanzar la cima?</div>
+      <div class="ranking-preview">
+        <div id="ranking-list-intro"></div>
+      </div>
+      <div class="slide-desc" style="margin-top:8px">Jugá, ganá e ingresá tu Instagram<br>para quedar registrado en la historia</div>
+    </div>
+  </div>
+
+  <div class="loop-overlay">
+    <div class="loop-overlay-top">
+      <img src="logo_evento.png" class="intro-logo" alt="Santiago del Estero">
+      <div class="loop-game-title">MEMORIA<br>SANTIAGUEÑA</div>
+    </div>
+    <div class="loop-overlay-bottom">
+      <div class="loop-dots" id="loop-dots">
+        <div class="loop-dot active" onclick="goToSlide(0)"></div>
+        <div class="loop-dot" onclick="goToSlide(1)"></div>
+        <div class="loop-dot" onclick="goToSlide(2)"></div>
+        <div class="loop-dot" onclick="goToSlide(3)"></div>
+      </div>
+      <button class="btn-start" onclick="triggerInstagram('pre')">¡ JUGAR !</button>
+    </div>
+  </div>
+</div>
+
+<!-- ============ SCREEN: LEVEL SELECT ============ -->
+<div id="screen-levels" class="screen hidden">
+  <img src="logo_evento2.png" style="height:65px; margin-bottom:10px; object-fit:contain;" alt="Santiago del Estero">
+  <div class="level-title">ELEGÍ TU NIVEL</div>
+  <div class="deco-line"><span class="deco-diamond">◆</span></div>
+  <div class="levels-grid">
+    <div class="level-card" onclick="startLevel(1)">
+      <div class="level-num">1</div>
+      <div class="level-name">INICIADO</div>
+      <div class="level-pairs">8 cartas · 4 pares</div>
+      <div class="level-stars">★★☆☆</div>
+    </div>
+    <div class="level-card" onclick="startLevel(2)">
+      <div class="level-num">2</div>
+      <div class="level-name">VIAJERO</div>
+      <div class="level-pairs">12 cartas · 6 pares</div>
+      <div class="level-stars">★★★☆</div>
+    </div>
+    <div class="level-card" onclick="startLevel(3)">
+      <div class="level-num">3</div>
+      <div class="level-name">EXPLORADOR</div>
+      <div class="level-pairs">16 cartas · 8 pares</div>
+      <div class="level-stars">★★★★</div>
+    </div>
+    <div class="level-card" onclick="startLevel(4)">
+      <div class="level-num">4</div>
+      <div class="level-name">SANTIAGUEÑO</div>
+      <div class="level-pairs">24 cartas · 12 pares</div>
+      <div class="level-stars">★★★★</div>
+    </div>
+  </div>
+  <button class="btn-secondary" style="margin-top:10px; max-width:200px;" onclick="goToInicio()">← VOLVER</button>
+</div>
+
+<!-- ============ SCREEN: GAME ============ -->
+<div id="screen-game" class="screen hidden">
+  <div class="game-header">
+    <img src="logo_evento.png" class="game-header-logo" alt="Santiago">
+    <div class="game-stats">
+      <div class="stat-box"><div class="stat-label">Movimientos</div><div class="stat-value" id="stat-moves">0</div></div>
+      <div class="stat-box"><div class="stat-label">Pares</div><div class="stat-value" id="stat-pairs">0/0</div></div>
+      <div class="stat-box"><div class="stat-label">Tiempo</div><div class="stat-value" id="stat-time">0s</div></div>
+      <div class="level-badge" id="game-level-badge">Nivel 1</div>
+      <button class="btn-back" onclick="quitGame()">SALIR</button>
+    </div>
+  </div>
+  <div class="timer-bar-wrap"><div class="timer-bar" id="game-timer-bar"></div></div>
+  <div class="game-board"><div class="card-grid" id="card-grid"></div></div>
+</div>
+
+<!-- ============ SCREEN: INSTAGRAM MODAL ============ -->
+<div id="screen-instagram" class="screen hidden">
+  <div class="ig-box">
+    <div class="ig-icon" id="tatu-carreta-char">🦔</div>
+    <div class="ig-title" id="ig-modal-title">¡REGISTRÁ TU PARTIDA!</div>
+    <div class="ig-desc">Ingresá tu usuario de Instagram para sumarte al Top Histórico de la provincia</div>
+    <div class="ig-display-wrap">
+      <span class="ig-at-display">@</span>
+      <span class="ig-display-text placeholder" id="ig-input-display">tu_usuario</span>
+      <span class="ig-cursor">|</span>
+    </div>
+    <div class="ig-validation">
+      <span class="ig-val-dot" id="val-length">◆ Mín. 3 caracteres</span>
+      <span class="ig-val-dot" id="val-chars">◆ Letras, números, puntos o guiones</span>
+    </div>
+    <div class="ig-error" id="ig-error-msg"></div>
+    <div class="ig-keyboard">
+      <div class="kb-row">
+        <button class="kb-key kb-num" onclick="pressKey('1')">1</button>
+        <button class="kb-key kb-num" onclick="pressKey('2')">2</button>
+        <button class="kb-key kb-num" onclick="pressKey('3')">3</button>
+        <button class="kb-key kb-num" onclick="pressKey('4')">4</button>
+        <button class="kb-key kb-num" onclick="pressKey('5')">5</button>
+        <button class="kb-key kb-num" onclick="pressKey('6')">6</button>
+        <button class="kb-key kb-num" onclick="pressKey('7')">7</button>
+        <button class="kb-key kb-num" onclick="pressKey('8')">8</button>
+        <button class="kb-key kb-num" onclick="pressKey('9')">9</button>
+        <button class="kb-key kb-num" onclick="pressKey('0')">0</button>
+      </div>
+      <div class="kb-row">
+        <button class="kb-key" onclick="pressKey('Q')">Q</button>
+        <button class="kb-key" onclick="pressKey('W')">W</button>
+        <button class="kb-key" onclick="pressKey('E')">E</button>
+        <button class="kb-key" onclick="pressKey('R')">R</button>
+        <button class="kb-key" onclick="pressKey('T')">T</button>
+        <button class="kb-key" onclick="pressKey('Y')">Y</button>
+        <button class="kb-key" onclick="pressKey('U')">U</button>
+        <button class="kb-key" onclick="pressKey('I')">I</button>
+        <button class="kb-key" onclick="pressKey('O')">O</button>
+        <button class="kb-key" onclick="pressKey('P')">P</button>
+      </div>
+      <div class="kb-row">
+        <button class="kb-key" onclick="pressKey('A')">A</button>
+        <button class="kb-key" onclick="pressKey('S')">S</button>
+        <button class="kb-key" onclick="pressKey('D')">D</button>
+        <button class="kb-key" onclick="pressKey('F')">F</button>
+        <button class="kb-key" onclick="pressKey('G')">G</button>
+        <button class="kb-key" onclick="pressKey('H')">H</button>
+        <button class="kb-key" onclick="pressKey('J')">J</button>
+        <button class="kb-key" onclick="pressKey('K')">K</button>
+        <button class="kb-key" onclick="pressKey('L')">L</button>
+        <button class="kb-key kb-key-special" onclick="pressKey('.')">.</button>
+      </div>
+      <div class="kb-row">
+        <button class="kb-key kb-key-special" onclick="pressKey('_')">_</button>
+        <button class="kb-key" onclick="pressKey('Z')">Z</button>
+        <button class="kb-key" onclick="pressKey('X')">X</button>
+        <button class="kb-key" onclick="pressKey('C')">C</button>
+        <button class="kb-key" onclick="pressKey('V')">V</button>
+        <button class="kb-key" onclick="pressKey('B')">B</button>
+        <button class="kb-key" onclick="pressKey('N')">N</button>
+        <button class="kb-key" onclick="pressKey('M')">M</button>
+        <button class="kb-key kb-key-special" onclick="pressKey('-')">-</button>
+      </div>
+      <div class="kb-row kb-row-bottom">
+        <button class="kb-key kb-clear" onclick="pressKey('CLEAR')">BORRAR TODO</button>
+        <button class="kb-key kb-del" onclick="pressKey('BACKSPACE')">⌫</button>
+      </div>
+    </div>
+    <div class="ig-actions">
+      <button class="btn-primary" id="ig-confirm-btn" onclick="confirmInstagram()">CONFIRMAR Y CONTINUAR</button>
+      <button class="btn-secondary" id="ig-cancel-btn" onclick="cancelInstagram()">OMITIR</button>
+    </div>
+  </div>
+</div>
+
+<!-- ============ SCREEN: WIN ============ -->
+<div id="screen-win" class="screen hidden">
+  <div class="result-box">
+    <div class="result-emoji">🏆</div>
+    <div class="result-title win">¡VICTORIA!</div>
+    <div class="slide-subtitle">Excelente memoria santiagueña</div>
+    <div class="result-stats">
+      <div class="result-stat"><div class="result-stat-label">Movimientos</div><div class="result-stat-val" id="win-stat-moves">0</div></div>
+      <div class="result-stat"><div class="result-stat-label">Tiempo Restante</div><div class="result-stat-val" id="win-stat-time">0s</div></div>
+      <div class="result-stat"><div class="result-stat-label">Puntaje</div><div class="result-stat-val" id="win-stat-score">0</div></div>
+    </div>
+    <div class="result-ranking">
+      <div class="result-ranking-title">POSICIONES ACTUALES</div>
+      <div id="ranking-list-win"></div>
+    </div>
+    <div class="result-btns">
+      <button class="btn-primary" onclick="showScreen('screen-levels')">OTRO NIVEL</button>
+      <button class="btn-secondary" onclick="goToInicio()">INICIO</button>
+    </div>
+  </div>
+</div>
+
+<!-- ============ SCREEN: LOSE ============ -->
+<div id="screen-lose" class="screen hidden">
+  <div class="result-box">
+    <div class="result-emoji">⏱️</div>
+    <div class="result-title lose">¡TIEMPO AGOTADO!</div>
+    <div class="slide-subtitle">El monte reclama más velocidad</div>
+    <div class="result-stats">
+      <div class="result-stat"><div class="result-stat-label">Movimientos</div><div class="result-stat-val" id="lose-stat-moves">0</div></div>
+      <div class="result-stat"><div class="result-stat-label">Pares Logrados</div><div class="result-stat-val" id="lose-stat-pairs">0</div></div>
+    </div>
+    <div class="result-ranking">
+      <div class="result-ranking-title">POSICIONES ACTUALES</div>
+      <div id="ranking-list-lose"></div>
+    </div>
+    <div class="result-btns">
+      <button class="btn-primary" onclick="retryLevel()">REINTENTAR</button>
+      <button class="btn-secondary" onclick="goToInicio()">INICIO</button>
+    </div>
+  </div>
+</div>
+
+<div class="match-notice" id="match-notice">¡PAR ENCONTRADO!</div>
+
+<footer class="kiosk-footer">(R) Tecnoincas 2026</footer>
+
+<script>
+  const ALL_PLACES = [
+    { id: 1, name: "Termas de Río Hondo", emoji: "♨️" },
+    { id: 2, name: "Estadio Madre de Ciudades", emoji: "🏟️" },
+    { id: 3, name: "Autódromo de Termas", emoji: "🏎️" },
+    { id: 4, name: "Madre de Ciudades", emoji: "🏛️" },
+    { id: 5, name: "Puente Carretero", emoji: "🌉" },
+    { id: 6, name: "Río Dulce", emoji: "🌊" },
+    { id: 7, name: "Parque Nacional Copo", emoji: "🌳" },
+    { id: 8, name: "Algodón Santiagueño", emoji: "☁️" },
+    { id: 9, name: "Empanadas en Horno de Barro", emoji: "🥟" },
+    { id: 10, name: "Rosquetes con Arrope", emoji: "🍩" },
+    { id: 11, name: "Patio del Indio Froilán", emoji: "🪘" },
+    { id: 12, name: "Monte de Quebracho", emoji: "🌲" }
+  ];
+
+  /* CORRECCIÓN: Tiempos ampliados para evitar el fin de tiempo accidental */
+  const LEVELS = {
+    1: { name: "INICIADO", pairs: 4, gridClass: "grid-8", time: 60 },
+    2: { name: "VIAJERO", pairs: 6, gridClass: "grid-12", time: 90 },
+    3: { name: "EXPLORADOR", pairs: 8, gridClass: "grid-16", time: 120 },
+    4: { name: "SANTIAGUEÑO", pairs: 12, gridClass: "grid-24", time: 180 }
+  };
+
+  let currentSlide = 0;
+  let slideInterval;
+  let currentLevel = 1;
+  let instagramUser = "";
+  let preOrPostReg = "pre"; 
+
+  let cards = [];
+  let flippedCards = [];
+  let moves = 0;
+  let matchedPairs = 0;
+  let totalPairs = 0;
+  let timeLeft = 0;
+  let maxTime = 0;
+  let gameInterval = null;
+  let lockBoard = false;
+
+  let ranking = [
+    { user: "chacarera_fan", score: 850, date: "2026-05-10" },
+    { user: "termas_relax", score: 720, date: "2026-05-18" },
+    { user: "bombo_leguero", score: 640, date: "2026-05-22" },
+    { user: "madre_ciudades", score: 510, date: "2026-05-29" },
+    { user: "copo_wild", score: 430, date: "2026-05-30" }
+  ];
+
+  window.addEventListener('DOMContentLoaded', () => {
+    initIntroLoop();
+    initAdminCorner();
+  });
+
+  function initIntroLoop() {
+    const scrollInner = document.getElementById('places-scroll-inner');
+    const slideGrid = document.getElementById('slide-places-grid');
+    
+    const doubledPlaces = [...ALL_PLACES, ...ALL_PLACES];
+    doubledPlaces.forEach(p => {
+      const chip = document.createElement('div');
+      chip.className = 'place-chip';
+      chip.textContent = `${p.emoji} ${p.name}`;
+      scrollInner.appendChild(chip);
+    });
+
+    ALL_PLACES.forEach(p => {
+      const chip = document.createElement('div');
+      chip.className = 'slide-place-chip';
+      chip.innerHTML = `<span class="chip-emoji">${p.emoji}</span>${p.name}`;
+      slideGrid.appendChild(chip);
+    });
+
+    renderRankings();
+    startSlideLoop();
+  }
+
+  function startSlideLoop() {
+    clearInterval(slideInterval);
+    slideInterval = setInterval(() => {
+      goToSlide((currentSlide + 1) % 4);
+    }, 5000);
+  }
+
+  function goToSlide(index) {
+    const slides = document.querySelectorAll('.loop-slide');
+    const dots = document.querySelectorAll('.loop-dot');
+    if(!slides[currentSlide]) return;
+    slides[currentSlide].classList.remove('active');
+    dots[currentSlide].classList.remove('active');
+    currentSlide = index;
+    slides[currentSlide].classList.add('active');
+    dots[currentSlide].classList.add('active');
+    if(index === 3) renderRankings();
+  }
+
+  function showScreen(id) {
+    document.querySelectorAll('.screen').forEach(s => s.classList.add('hidden'));
+    document.getElementById(id).classList.remove('hidden');
+    
+    if (id === 'screen-intro') {
+      startSlideLoop();
+    } else {
+      clearInterval(slideInterval);
+    }
+  }
+
+  /* CORRECCIÓN: Limpieza absoluta del estado de Instagram para el próximo jugador */
+  function clearInstagramSession() {
+    instagramUser = "";
+    const display = document.getElementById('ig-input-display');
+    if (display) {
+      display.textContent = "tu_usuario";
+      display.classList.add('placeholder');
+    }
+    validateInputText("");
+  }
+
+  function goToInicio() {
+    clearInstagramSession();
+    showScreen('screen-intro');
+  }
+
+  function triggerInstagram(mode) {
+    preOrPostReg = mode;
+    document.getElementById('ig-input-display').textContent = instagramUser || "tu_usuario";
+    if(!instagramUser) document.getElementById('ig-input-display').classList.add('placeholder');
+    else document.getElementById('ig-input-display').classList.remove('placeholder');
+    
+    validateInputText(instagramUser);
+    document.getElementById('ig-error-msg').textContent = "";
+    showScreen('screen-instagram');
+  }
+
+  function pressKey(key) {
+    const display = document.getElementById('ig-input-display');
+    if (key === 'CLEAR') {
+      instagramUser = "";
+    } else if (key === 'BACKSPACE') {
+      instagramUser = instagramUser.slice(0, -1);
+    } else {
+      if (instagramUser.length >= 30) return;
+      instagramUser += key.toLowerCase();
+    }
+
+    if (instagramUser === "") {
+      display.textContent = "tu_usuario";
+      display.classList.add('placeholder');
+    } else {
+      display.textContent = instagramUser;
+      display.classList.remove('placeholder');
+    }
+    validateInputText(instagramUser);
+  }
+
+  function validateInputText(val) {
+    const dotLength = document.getElementById('val-length');
+    const dotChars = document.getElementById('val-chars');
+    const btn = document.getElementById('ig-confirm-btn');
+
+    const lenOk = val.length >= 3;
+    const charsOk = /^[a-z0-9._-]+$/.test(val) || val === "";
+
+    if(lenOk) { dotLength.className = 'ig-val-dot ok'; } else { dotLength.className = 'ig-val-dot'; }
+    if(charsOk && val !== "") { dotChars.className = 'ig-val-dot ok'; } else { dotChars.className = 'ig-val-dot'; }
+
+    btn.disabled = !(lenOk && charsOk);
+  }
+
+  function confirmInstagram() {
+    showScreen('screen-levels');
+  }
+
+  function cancelInstagram() {
+    instagramUser = "Anónimo";
+    showScreen('screen-levels');
+  }
+
+  function startLevel(lvl) {
+    clearInterval(gameInterval);
+    currentLevel = lvl;
+    const cfg = LEVELS[lvl];
+    
+    moves = 0;
+    matchedPairs = 0;
+    totalPairs = cfg.pairs;
+    timeLeft = cfg.time;
+    maxTime = cfg.time;
+    flippedCards = [];
+    lockBoard = false;
+
+    document.getElementById('stat-moves').textContent = moves;
+    document.getElementById('stat-pairs').textContent = `0/${totalPairs}`;
+    document.getElementById('stat-time').textContent = `${timeLeft}s`;
+    document.getElementById('game-level-badge').textContent = `Nivel: ${cfg.name}`;
+    
+    const bar = document.getElementById('game-timer-bar');
+    bar.className = 'timer-bar';
+    bar.style.width = '100%';
+
+    const pool = [...ALL_PLACES].sort(() => 0.5 - Math.random()).slice(0, totalPairs);
+    cards = [...pool, ...pool].sort(() => 0.5 - Math.random());
+
+    const grid = document.getElementById('card-grid');
+    grid.className = `card-grid ${cfg.gridClass}`;
+    grid.innerHTML = '';
+
+    cards.forEach((item, idx) => {
+      const cardEl = document.createElement('div');
+      cardEl.className = 'card';
+      cardEl.dataset.id = item.id;
+      cardEl.dataset.index = idx;
+      cardEl.onclick = () => flipCard(cardEl);
+
+      cardEl.innerHTML = `
+        <div class="card-inner">
+          <div class="card-face card-back">
+            <img src="escudosde.png" class="card-back-shield" alt="Escudo Santiago del Estero">
+          </div>
+          <div class="card-face card-front">
+            <div class="card-front-emoji">${item.emoji}</div>
+            <div class="card-front-label">${item.name}</div>
+          </div>
+        </div>
+      `;
+      grid.appendChild(cardEl);
+    });
+
+    showScreen('screen-game');
+    
+    gameInterval = setInterval(() => {
+      timeLeft--;
+      document.getElementById('stat-time').textContent = `${timeLeft}s`;
+      
+      const percent = (timeLeft / maxTime) * 100;
+      bar.style.width = `${percent}%`;
+
+      if(timeLeft <= 10) {
+        bar.classList.add('warning');
+      }
+
+      if(timeLeft <= 0) {
+        clearInterval(gameInterval);
+        endGame(false);
+      }
+    }, 1000);
+  }
+
+  function flipCard(cardEl) {
+    if (lockBoard) return;
+    if (cardEl.classList.contains('flipped') || cardEl.classList.contains('matched')) return;
+
+    cardEl.classList.add('flipped');
+    flippedCards.push(cardEl);
+
+    if (flippedCards.length === 2) {
+      moves++;
+      document.getElementById('stat-moves').textContent = moves;
+      checkMatch();
+    }
+  }
+
+  function checkMatch() {
+    lockBoard = true;
+    const [c1, c2] = flippedCards;
+    const match = c1.dataset.id === c2.dataset.id;
+
+    if (match) {
+      c1.classList.add('matched');
+      c2.classList.add('matched');
+      matchedPairs++;
+      document.getElementById('stat-pairs').textContent = `${matchedPairs}/${totalPairs}`;
+      
+      const notice = document.getElementById('match-notice');
+      notice.classList.add('show');
+      setTimeout(() => notice.classList.remove('show'), 1000);
+
+      flippedCards = [];
+      lockBoard = false;
+
+      if (matchedPairs === totalPairs) {
+        clearInterval(gameInterval);
+        setTimeout(() => endGame(true), 600);
+      }
+    } else {
+      setTimeout(() => {
+        c1.classList.remove('flipped');
+        c2.classList.remove('flipped');
+        flippedCards = [];
+        lockBoard = false;
+      }, 1000);
+    }
+  }
+
+  function calculateScore() {
+    return Math.max(10, (matchedPairs * 100) + (timeLeft * 15) - (moves * 5));
+  }
+
+  function endGame(isWin) {
+    if(isWin) {
+      document.getElementById('win-stat-moves').textContent = moves;
+      document.getElementById('win-stat-time').textContent = `${timeLeft}s`;
+      document.getElementById('win-stat-score').textContent = calculateScore();
+      saveScoreAndShowRank();
+    } else {
+      document.getElementById('lose-stat-moves').textContent = moves;
+      document.getElementById('lose-stat-pairs').textContent = `${matchedPairs}/${totalPairs}`;
+      fillRankingList('ranking-list-lose');
+      showScreen('screen-lose');
+    }
+  }
+
+  function saveScoreAndShowRank() {
+    const finalScore = calculateScore();
+    ranking.push({
+      user: instagramUser || "Anónimo",
+      score: finalScore,
+      date: new Date().toISOString().split('T')[0]
+    });
+    ranking.sort((a,b) => b.score - a.score);
+    
+    fillRankingList('ranking-list-win', instagramUser || "Anónimo");
+    showScreen('screen-win');
+  }
+
+  function retryLevel() {
+    startLevel(currentLevel);
+  }
+
+  /* CORRECCIÓN: Al salir intencionalmente, limpia también la sesión de Instagram */
+  function quitGame() {
+    clearInterval(gameInterval);
+    clearInstagramSession();
+    showScreen('screen-intro');
+  }
+
+  function fillRankingList(containerId, highlightUser = "") {
+    const container = document.getElementById(containerId);
+    container.innerHTML = '';
+    
+    ranking.slice(0, 5).forEach((r, idx) => {
+      const row = document.createElement('div');
+      row.className = `ranking-row ${r.user === highlightUser ? 'current-player' : ''}`;
+      row.innerHTML = `
+        <span class="rank-pos">#${idx+1}</span>
+        <span class="rank-user">@${r.user}</span>
+        <span class="rank-score">${r.score} pts</span>
+      `;
+      container.appendChild(row);
+    });
+  }
+
+  function renderRankings() {
+    fillRankingList('ranking-list-intro');
+  }
+
+  function initAdminCorner() {
+    let clicks = 0;
+    const corner = document.getElementById('admin-corner');
+    corner.addEventListener('click', () => {
+      clicks++;
+      if (clicks === 3) {
+        clicks = 0;
+        exportCSV();
+      }
+      setTimeout(() => { clicks = 0; }, 2000);
+    });
+  }
+
+  function exportCSV() {
+    let csv = "data:text/csv;charset=utf-8,Posicion,Usuario,Puntaje,Fecha\n";
+    ranking.forEach((r, i) => {
+      csv += `${i+1},${r.user},${r.score},${r.date}\n`;
+    });
+    const encodedUri = encodeURI(csv);
+    const link = document.createElement("a");
+    link.setAttribute("href", encodedUri);
+    link.setAttribute("download", `ranking_memoria_santiaguena_${new Date().toISOString().split('T')[0]}.csv`);
+    document.body.appendChild(link);
+    link.click();
+    document.body.removeChild(link);
+  }
+</script>
+</body>
+</html>
